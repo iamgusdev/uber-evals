@@ -1,62 +1,64 @@
 # Uber Evals
 
-用「不启用 Skill」和「启用 Skill」的配对实验，判断 Agent Skill 是否改善结果、执行过程或成本。根据 [Uber Engineering 的公开文章](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/) 改编，**非 Uber 官方项目**。不包含可执行脚本或独立评测服务；实跑能力取决于客户端和你已有的执行环境。
+**English** · [简体中文](README.zh-CN.md)
 
-## 安装
+Run paired tests with and without an Agent Skill to find out whether it improves task outcomes, execution, or cost. Inspired by [Uber Engineering’s public write-up](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/). This is an independent project, not an official Uber release. It has no executable scripts or standalone evaluation service. Live runs depend on the tools and environments available in your client.
 
-先下载本仓库（GitHub → Code → Download ZIP），或执行：
+## Installation
+
+Download the repository from GitHub via **Code → Download ZIP**, or clone it:
 
 ```bash
 git clone https://github.com/mdrrrrrr/uber-evals.git uber-evals-src
 ```
 
-**复制内层 `uber-evals/` 技能目录**，其中含 `SKILL.md`、`references/` 和可选的 Codex 界面配置。不要把外层仓库、`README.md` 或 `eval/` 放进客户端的 Skills 路径。下表中的项目路径相对于你要工作的项目根目录，而不是下载目录。以 Codex 为例：
+**Copy the inner `uber-evals/` skill directory.** It contains `SKILL.md`, `references/`, and optional Codex UI metadata. Do not put the outer repository, `README.md`, or `eval/` into the client’s skills directory. The project paths below are relative to the root of the project you want to work on, not the download directory. For example, in Codex:
 
 ```bash
-# 从你的项目根目录执行，将路径改为刚下载的仓库
+# Run from your project root. Replace the source path with your download location.
 mkdir -p .agents/skills
 cp -R /path/to/uber-evals-src/uber-evals .agents/skills/
-# 结果：.agents/skills/uber-evals/SKILL.md
+# Expected file: .agents/skills/uber-evals/SKILL.md
 ```
 
-其他客户端也复制同一个目录，换下面的目标路径即可。不建议在同一客户端可发现的多个位置安装同名副本。
+For other clients, copy the same directory to the location below. Avoid installing multiple copies with the same name in locations that a single client can discover.
 
-| 客户端 | 安装位置（该目录内直接放 SKILL.md） | 调用与检查 |
+| Client | Install location (`SKILL.md` goes directly inside) | Invoke and verify |
 | --- | --- | --- |
-| [Codex CLI / IDE](https://learn.chatgpt.com/docs/build-skills) | 项目：`.agents/skills/uber-evals/`；个人：`~/.agents/skills/uber-evals/` | 输入 `$uber-evals` 后追加请求；用 `/skills` 或 `$` 选择器确认能搜到。 |
-| [Claude Code](https://code.claude.com/docs/en/skills) | 项目：`.claude/skills/uber-evals/`；个人：`~/.claude/skills/uber-evals/` | 输入 `/uber-evals` 后追加请求；输入 `/` 检查命令列表。 |
-| [Cursor](https://cursor.com/help/customization/skills) | 项目：`.cursor/skills/uber-evals/`；个人：`~/.cursor/skills/uber-evals/` | Agent 聊天中输入 `/uber-evals`，或输入 `@` 选择对应 Skill。个人 Skill 不自动用于云端；需要时按官方文档启用同步。 |
-| [OpenCode](https://opencode.ai/docs/skills) | 项目：`.opencode/skills/uber-evals/`；个人：`~/.config/opencode/skills/uber-evals/` | 输入「先用 `skill` 工具加载 `uber-evals`，再评测……」。查看工具记录里的实际加载；不要把它当作内置斜杠命令。 |
-| [VS Code + GitHub Copilot](https://code.visualstudio.com/docs/agent-customization/agent-skills) | 项目：`.github/skills/uber-evals/`；个人：`~/.copilot/skills/uber-evals/` | 打开 Copilot Agent 聊天，输入 `/` 选择 `uber-evals`，或在请求中点名；在 Agent Customizations → Skills 检查是否被当前会话发现。 |
-| [Google Antigravity](https://antigravity.google/docs/skills) | 工作区：`.agents/skills/uber-evals/` | 输入 `/uber-evals` 后追加请求；先在 `/` 菜单确认是否可见。 |
-| [Gemini CLI](https://geminicli.com/docs/cli/skills/)（仍在使用的环境） | 项目：`.gemini/skills/uber-evals/`；个人：`~/.gemini/skills/uber-evals/` | 运行 `/skills reload` 和 `/skills list`，再输入「使用 uber-evals 评测……」。出现激活提示时确认。 |
-| [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)（有 Skills 上传入口的账户） | 在下载仓库的根目录运行 `zip -r uber-evals-skill.zip uber-evals`。在 Skills → Add → Upload from your computer 上传这个只包含 Skill 的压缩包。 | 等扫描通过后，在新对话中用 `@` 选择 Uber Evals，再输入任务。界面和工作区权限以当前账户为准。 |
-| [Claude.ai](https://support.claude.com/en/articles/12512180-use-skills-in-claude)（支持自定义 Skill 的账户） | 使用上面同样的 Skill-only ZIP；在 Customize → Skills 上传并启用。需要时先启用代码执行与文件创建。 | 在新对话明确说「使用 Uber Evals……」，并在 Skills 列表检查是否启用；不要照搬 Claude Code 的斜杠调用。 |
+| [Codex CLI / IDE](https://learn.chatgpt.com/docs/build-skills) | Project: `.agents/skills/uber-evals/`; personal: `~/.agents/skills/uber-evals/` | Type `$uber-evals` followed by your request. Use `/skills` or the `$` picker to confirm it is discoverable. |
+| [Claude Code](https://code.claude.com/docs/en/skills) | Project: `.claude/skills/uber-evals/`; personal: `~/.claude/skills/uber-evals/` | Type `/uber-evals` followed by your request. Type `/` to check the command list. |
+| [Cursor](https://cursor.com/help/customization/skills) | Project: `.cursor/skills/uber-evals/`; personal: `~/.cursor/skills/uber-evals/` | In Agent chat, type `/uber-evals` or use `@` to select the skill. Personal skills are not automatically available to cloud agents; see the linked docs for sync. |
+| [OpenCode](https://opencode.ai/docs/skills) | Project: `.opencode/skills/uber-evals/`; personal: `~/.config/opencode/skills/uber-evals/` | Ask OpenCode to load `uber-evals` with the `skill` tool before evaluating. Verify the tool call in the execution trace; do not assume a built-in slash command. |
+| [VS Code + GitHub Copilot](https://code.visualstudio.com/docs/agent-customization/agent-skills) | Project: `.github/skills/uber-evals/`; personal: `~/.copilot/skills/uber-evals/` | In Copilot Agent chat, type `/` and select `uber-evals`, or name it in your request. Check **Agent Customizations → Skills** for the active session. |
+| [Google Antigravity](https://antigravity.google/docs/skills) | Workspace: `.agents/skills/uber-evals/` | Type `/uber-evals` followed by your request. Check the `/` menu for the skill. |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) (existing installations) | Project: `.gemini/skills/uber-evals/`; personal: `~/.gemini/skills/uber-evals/` | Run `/skills reload` and `/skills list`, then ask Gemini to use `uber-evals`. Confirm activation if prompted. |
+| [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) (accounts with skill uploads) | From the downloaded repository root, run `zip -r uber-evals-skill.zip uber-evals`. Upload this skill-only ZIP via **Skills → Add → Upload from your computer**. | Once the scan passes, start a new conversation, type `@`, select Uber Evals, and enter your request. Availability depends on your account and workspace settings. |
+| [Claude.ai](https://support.claude.com/en/articles/12512180-use-skills-in-claude) (accounts with custom skills) | Upload and enable the same skill-only ZIP in **Customize → Skills**. Enable code execution and file creation first if required. | In a new chat, explicitly ask Claude to use Uber Evals. Check that it is enabled in the skills list rather than using the Claude Code slash command. |
 
-客户端文档路径已核对；未在上表每个客户端逐一实装。看不到 Skill 时，检查是否多包了一层目录、是否打开了正确工作区、当前客户端是否有权读取目录，然后重开会话。远程客户端要把 Skill 安装到它实际运行的工作区；本机目录不一定会同步。
+The installation paths were checked against client documentation, not tested in every client. If the skill does not appear, check for an extra directory level, make sure you opened the correct workspace and that the client can read the directory, then reopen the session. For remote agents, install the skill where the agent actually runs; local files do not necessarily sync.
 
-## 怎么用
+## Usage
 
-先安装的是**评测器 Uber Evals**，不是**被测 Skill**。提供被测 `SKILL.md` 的路径或内容、它应该处理的任务、几个样例和不允许的操作。然后选一种模式：
+Start by installing **Uber Evals**, the evaluator. Then supply the path or contents of the **skill under test**, its intended tasks, a few examples, and any actions that are out of scope. Choose one of three modes:
 
-**1. 只设计，不运行**
+**1. Design an evaluation without running it**
 
-> 使用 uber-evals，为 `./skills/form-check/SKILL.md` 设计对照评测。它负责把中文 UI 验收条件变成浏览器测试。先给我 3 个用例、期望结果、结果与过程的评分标准，以及一个不应触发的请求。只设计，不运行，也不修改仓库。
+> Use uber-evals to design a paired evaluation for `./skills/form-check/SKILL.md`. It turns Chinese UI acceptance criteria into browser tests. Give me three cases with expected outcomes, separate outcome and process scoring criteria, and one request that should not trigger it. Design only: do not run tests or modify the repository.
 
-**2. 实跑小规模对照**
+**2. Run a small paired experiment**
 
-> 使用 uber-evals 实跑。A 不加载 form-check，B 加载；用同一模型、同一项目快照和两个合成任务，每组每题跑两次，使用独立干净会话。禁止写入外部系统。固定评分后匿名评审，给出逐题证据、胜平负和无法判断的项目。
+> Use uber-evals to run a comparison. Arm A must not load form-check; Arm B must load it. Use the same model, project snapshot, and two synthetic tasks. Run each task twice per arm in independent clean sessions. Do not write to external systems. Freeze the rubric before scoring anonymized outputs. Report per-case evidence, wins/ties/losses, and anything you could not determine.
 
-A 组环境不要安装、加载或被告知被测 Skill 的内容。若你的客户端不能在同等条件下启动隔离会话，可以手工建两套工作区、分别收集输出和日志，再让 Uber Evals 打分。不能隔离或没有实跑记录时，报告应标记局限，不能把模拟写成实测。
+Keep the target skill out of Arm A: do not install it there, load it, or reveal its instructions. If your client cannot launch isolated sessions under comparable conditions, create two separate workspaces yourself, collect the outputs and logs, and give them to Uber Evals for scoring. If isolation or execution evidence is unavailable, disclose the limitation. Do not present a simulation as an actual run.
 
-**3. 分析已有记录**
+**3. Analyze existing records**
 
-> 使用 uber-evals 分析这些 A/B 输出和工具日志。区分结果失败、未运行和证据未知。缺可比计时或 token 记录就不要判断成本；把已证实的失败整理为回归用例。
+> Use uber-evals to analyze these A/B outputs and tool logs. Distinguish failures, cases that were not run, and cases with insufficient evidence. Do not draw cost conclusions without comparable timings or token records. Turn verified failures into regression cases.
 
-第一次建议先做一题：例如按钮默认显示操作结果；配置为 `false` 时不显示，但业务操作仍然完成。只检查“不弹提示”会漏掉“操作根本没完成”的错误。
+For a first run, try one case: a button shows its result by default; setting the option to `false` hides the result, but the action must still complete. Checking only that the message is hidden would miss a failure where the action never ran.
 
-## 示例评测与参考
+## Example evaluation and references
 
-- [对 Uber Evals 本身的实测](eval/REPORT.md)：同一批两题，四个独立试次，匿名评分。从 8/14 到 13/14 的提升来自过程规范，不是结果正确性。仅为冒烟观察。
-- [评测操作与报告模板](uber-evals/references/protocol.md)
-- [Agent Skills 格式规范](https://agentskills.io/specification) · [Uber Engineering 原文](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/)
+- [Evaluation of Uber Evals (Chinese)](eval/REPORT.md): two tasks, four independent trials, and blinded scoring. The score rose from 8/14 to 13/14 through better process coverage, while outcome correctness was unchanged. This was a small pilot.
+- [Evaluation protocol and report template (Chinese)](uber-evals/references/protocol.md)
+- [Agent Skills specification](https://agentskills.io/specification) · [Uber Engineering article](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/)
