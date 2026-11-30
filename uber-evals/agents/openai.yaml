@@ -1,4 +1,4 @@
 interface:
   display_name: "Uber Evals"
-  short_description: "用配对实验评估 Agent Skill 的结果、执行过程与实际成本"
-  default_prompt: "用 $uber-evals 为指定 Skill 设计或执行一轮有无 Skill 的对照评测。"
+  short_description: "Evaluate agent skills with paired comparisons"
+  default_prompt: "Use $uber-evals to design or run a paired evaluation with and without a target skill."

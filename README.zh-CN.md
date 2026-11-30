@@ -59,6 +59,7 @@ A 组环境不要安装、加载或被告知被测 Skill 的内容。若你的�
 
 ## 示例评测与参考
 
-- [对 Uber Evals 本身的实测](eval/REPORT.md)：同一批两题，四个独立试次，匿名评分。从 8/14 到 13/14 的提升来自过程规范，不是结果正确性。仅为冒烟观察。
+- [英文版 Skill 复测（英文报告）](eval/english-retest/REPORT.md)：两道中文题、一道英文题，启用英文 Skill 得 20/21，不启用得 13/21。仅为盲评冒烟测试。
+- [中文版 Skill 的首次实测](eval/REPORT.md)：同一批两题，四个独立试次，匿名评分。从 8/14 到 13/14 的提升来自过程规范，不是结果正确性。仅为冒烟观察。
 - [评测操作与报告模板](uber-evals/references/protocol.md)
 - [Agent Skills 格式规范](https://agentskills.io/specification) · [Uber Engineering 原文](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/)

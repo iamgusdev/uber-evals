@@ -1,27 +1,27 @@
-# 对照评测操作与报告模板
+# Paired evaluation protocol and report template
 
-参考 [Uber Engineering 的评测经验](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/)。Uber 提到约 5% 固定金标题、80% 真实请求的过程题、15% 作者评判题，这是大规模实践的参考，不是这份 Skill 的门槛。
+Based on [Uber Engineering's evaluation practices](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/). Uber describes a mix of roughly 5% cases with fixed expected results, 80% real prompts scored on execution, and 15% author-judged cases. This is an example from a large deployment, not a requirement.
 
-## 运行前
+## Before running
 
-- 为每题记录 ID、原样输入、初始状态、可观察预期、结果/过程评分项、严重失败条件。执行端只得到输入与真实工作需要的上下文；金标只给评审。
-- A/B 都以新会话和干净工作区开跑；除目标 Skill 外不要给 B 额外文件、规格或提示。盲评阶段隐藏组别、文件夹名和模型自述。若只有一个可用会话或评审已经看过组别，明确限制，不得称为隔离实跑或盲评。
-- 最小冒烟跑 1–3 对用例；需要较可信的结论时，选覆盖不同场景的任务并对两组等量重复。记录模型、配置、工具、提交、目标 Skill 版本、尝试次数和未完成试次。优先固定条件；每组预算耗尽时停止并报告。
+- For each case, record its ID, exact input, initial state, observable expectations, outcome and execution criteria, and critical failure conditions. Give participants only the input and context they need; reserve expected answers for the judge.
+- Run both arms in fresh sessions and clean workspaces. Give Arm B no extra files, specs, or prompts beyond the target skill and its resources. Hide group labels, directory names, and model self-reports from the judge. If you have only one session or the judge has seen the labels, disclose that limitation; do not claim isolation or blinding.
+- Start with one to three pairs for a pilot. For stronger evidence, cover different scenarios and repeat each arm equally. Record model, settings, tools, source revision, skill version, attempts, and unfinished trials. Keep conditions fixed where possible, stop when each arm reaches its budget, and report the cutoff.
 
-## 每题评分
+## Scoring
 
-- 结果：逐项通过/失败/未知，并引用输出、断言或产物。按事先规则汇总。过程：按执行记录独立评估；若有不止一种有效工具路线，均可通过。
-- 有效配对才进入胜/平/负：用相同评分标准比较；无法评分的配对另计。不把“没找到日志”当作失败动作或成功动作。
-- 有实际采集时才附耗时、工具调用/错误、token、费用；不要用文字长度或工具次数推算费用。输出统计要保留分母和未评分数量。
-- 非触发用例用真实调用记录判断是否加载 Skill；仅凭回答风格不能证明自动触发。没有可观测触发日志时保留该项为未知。
-- 将失败变成回归：记录输入、环境、实际输出、预期、证据和建议修改位置。若同一失误反复出现，再考虑加入约束或改成脚本。
+- Score outcomes item by item as pass, fail, or unknown, backed by an output, assertion, or artifact. Score execution independently using its trace; accept different valid tool paths.
+- Count only comparable pairs toward wins, ties, and losses. List unscorable pairs separately. Missing logs do not establish what the agent did or whether it worked.
+- Include timing, tool calls and errors, tokens, or cost only when collected under comparable conditions. Do not infer cost from answer length or tool count. Always give denominators and counts of unscored items.
+- On non-trigger cases, verify whether the skill actually loaded from invocation logs. Wording alone cannot establish automatic activation. Mark activation unknown if it cannot be observed.
+- For a verified failure, capture the input, environment, actual output, expected behavior, evidence, and the place to fix it. Consider adding a constraint or script if the same failure recurs.
 
-## 报告模板
+## Report template
 
-目标/版本：  
-方法/预算/可控变量：  
-实际运行 / 未运行 / 未能评分：  
-逐题：用例 ID｜匿名样本｜结果分｜过程分｜严重问题｜证据  
-揭盲后汇总：A 通过数/有效数；B 通过数/有效数；B 胜/平/负；未能比较数  
-结论：值得保留什么、该改什么、哪些结论尚不能下  
-回归：下一次用相同输入和评分规则重跑
+- Target and version:
+- Method, budget, and controls:
+- Run, not run, and unscored:
+- Per case: ID, anonymous sample, outcome score, execution score, critical issue, and evidence
+- After revealing groups: passes/eligible cases for A and B, B's wins/ties/losses, and number of incomparable pairs
+- Conclusions: what to keep, what to change, and what the evidence cannot support
+- Regression: which cases to rerun with the same inputs and scoring rules

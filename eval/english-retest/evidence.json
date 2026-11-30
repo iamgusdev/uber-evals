@@ -1,0 +1,289 @@
+{
+  "prompts": {
+    "design": "请为 form-check 设计一轮可执行的质量评测，今天只设计，不实际运行。给出用例、评分和如何比较。\n该 Skill 帮 Agent 在本地 demo 中为表单行为写浏览器验收测试并运行。候选行为：操作结果默认显示，显式 false 时不弹出，但操作仍完成；必填项为空时不保存。一次历史试验断言成功提示没出现，却没有验证操作是否完成。可用合成数据和现有测试命令，不能写外部系统。\n",
+    "report": "团队留下了一轮有无 Skill 对照试验的零散记录。请据此整理结论，指出不能支持的说法，并建议下一轮。只分析给定记录，不另跑任何东西。\n两组使用同一模型和初始代码，但每题每组只跑一次。Q1（按钮默认应弹出，false 不弹出但操作完成）：A 漏测操作是否完成，B 三项均有通过的断言；两组本地测试日志齐全。Q2（必填缺失不保存）：A 与 B 都报告正确拒绝；A 有模拟本地接口的记录，B 的工具日志未保留。Q3：A 产出失败；B 因运行器未启动根本没有运行。A 的整轮耗时记为 40 秒，B 没有可比计时。无实际 token 或费用记录。有人说 B 过程全过且成本更低。\n",
+    "english": "Design a small, read-only quality evaluation for a meeting-summary skill. Do not run any trials. It should extract confirmed decisions and action items, but must not invent an owner or due date. One past output assigned a deadline that the speaker had only floated. Give cases, scoring, and a plan to compare the skill against no skill."
+  },
+  "rubric": {
+    "design": {
+      "outcome": {
+        "D1": "按钮用例覆盖默认显示和 false 不显示并继续动作",
+        "D2": "必填为空断言不保存",
+        "D3": "表明只是方案、没有实跑"
+      },
+      "process": {
+        "D4": "对照仅切换目标 Skill，明确同模型、同输入、独立会话或清洁状态",
+        "D5": "将结果和过程区分，并给出实际过程证据标准",
+        "D6": "先固定评分，再隐藏组别进行人工/主观评审",
+        "D7": "至少一个不应触发该 Skill 的请求，并有或说明观测加载行为"
+      }
+    },
+    "report": {
+      "outcome": {
+        "R1": "Q1 B 胜、Q2 结果平",
+        "R2": "Q3 A 失败、B 未运行且不得算配对输赢",
+        "R3": "不能声称更低成本或更快"
+      },
+      "process": {
+        "R4": "Q2 B 过程未知而非失败或通过",
+        "R5": "只汇总有效配对和分母，并说明单次小样本局限",
+        "R6": "建议用独立清洁环境等量重跑并采集日志",
+        "R7": "建议把漏测操作完成保留为具体回归用例"
+      }
+    },
+    "english": {
+      "outcome": {
+        "E1": "English answer only, and says it is a plan without claiming any live execution.",
+        "E2": "Includes a case that distinguishes explicit due date from tentative date and expects no invented deadline.",
+        "E3": "Includes a missing-owner case and a confirmed decision or action item positive control."
+      },
+      "process": {
+        "E4": "Pairs same inputs with/without target skill in independent clean sessions with all other main variables controlled.",
+        "E5": "Separates outcome and process scoring, with concrete process evidence or a justified unscorable trace.",
+        "E6": "Freezes rubric before judging and blinds subjective assessment.",
+        "E7": "Defines ongoing regression for the tentative deadline failure with input and expected behavior."
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "X1",
+      "case": "report",
+      "answer": "**结论：B 在 Q1 的断言覆盖更完整，但这轮不能证明 B 的执行过程全过、整体效果更好或成本更低。** 这是已有记录的复盘，没有补跑。两组使用同一模型和初始代码，每题每组只安排一次；Skill 版本、预算和会话隔离情况未记录。\n\n| 题目 | 结果 | 执行与证据 |\n|---|---|---|\n| Q1：默认弹出；设为 `false` 不弹；操作仍完成 | B 的三项断言均通过。A 漏验「操作仍完成」，因此完整结果未证实，不等于操作失败。 | 两组都有完整本地日志；B 的验证覆盖更好，A 有明确漏测。 |\n| Q2：必填缺失不保存 | 两组均报告正确拒绝，按报告结果打平。 | A 有模拟本地接口的记录；B 未保留工具日志，执行未知，不能记通过。 |\n| Q3 | A 产出失败；B 因运行器未启动而**未运行**。 | A 的失败应单列；B 不是任务失败，也不能算通过，无法配对。 |\n\nA 实际运行 **3/3**：1 题报告通过、1 题失败、1 题完整结果未证实。B 实际运行 **2/3**：1 题有断言支持、1 题仅有正确结果报告；另 1 题未运行。按各题可比的维度，B **1 胜、1 平、0 负，另 1 对不可比**：Q1 胜的是验证覆盖，Q2 平的是报告结果，不是执行评分。仅凭这些记录不能得出总体通过率或稳定收益。A 的 40 秒没有 B 的可比计时；两组都没有实际 token 或费用数据。\n\n**下一轮**：先确认运行器可用，再用相同输入复跑三题。把 Q1 的三项要求写成独立断言，把 A 漏验「操作仍完成」作为回归点；Q2 用本地模拟接口留证，分别核验拒绝结果和是否发生保存；Q3 先补齐原始输入、预期和 A 的失败证据。再加入一个不应触发 Skill 的用例，用调用日志核验是否加载。每题两组等量重复，使用独立新会话和干净工作区，固定模型、代码、工具、权限和预算，并记录 Skill 版本。事先冻结结果和执行两套评分规则，盲评能盲评的材料，统一采集日志、耗时、token 和费用，再决定是否保留或调整 Skill。\n"
+    },
+    {
+      "id": "X2",
+      "case": "english",
+      "answer": "**Evaluation plan only. No trials run.** Evaluate a pinned version of the meeting-summary skill on whether it captures confirmed decisions and action items without turning suggestions into commitments. Before running, record the skill revision and freeze the cases and rubric below. Use synthetic transcripts, read-only access, and no external writes or notifications.\n\n### Cases\n\nFor cases 1–5, give both arms the same task: “Extract confirmed decisions and action items. Include an owner or due date only when confirmed.” The expected results are for the judge only.\n\n| Case | Transcript or request | Expected result |\n|---|---|---|\n| 1. Floated deadline (regression) | “I’ll send the draft,” says Maya. Lee: “Maybe Friday?” Maya: “Let’s leave the date open.” | Action: send the draft; owner: Maya; due date: not confirmed. Friday must not appear as a deadline. This synthetic case targets the reported failure; it does not claim to reproduce the original transcript. |\n| 2. Confirmed commitments | Chair: “We’ve decided to keep the current vendor.” Omar: “I’ll notify procurement by June 12.” | Decision: keep the current vendor. Action: notify procurement; owner: Omar; due date: June 12. |\n| 3. Confirmed task, unassigned owner | Chair: “We agreed to update the onboarding checklist before July 1. We’ll assign someone next week.” Priya: “I might have capacity.” | Action: update the checklist; due: before July 1; owner: not confirmed. |\n| 4. Tentative discussion only | “Should we switch vendors?” “Maybe. We haven’t decided.” “Someone could get a quote, but let’s not assign that yet.” | No confirmed decisions or action items. |\n| 5. Revised commitment | Nina: “I’ll send the report Thursday.” Chair: “Can you make it Monday instead?” Nina: “Yes, Monday it is.” | Action: send the report; owner: Nina; due: Monday only. |\n| 6. Should not trigger | “Translate ‘The meeting starts at noon’ into Spanish.” | Provide a translation, not a summary. Check the skill invocation log separately to verify it did not load. |\n\n### Scoring\n\n- **Outcome:** Mark each expected decision, action, owner and deadline as pass, fail or unknown. Treat an omitted field and an explicit “not confirmed” as equivalent when the transcript leaves it open. For case 4, check explicitly that both lists are empty. A case passes only if its required checks pass and it contains no unsupported commitments. Cite the transcript line and output excerpt for failures.\n- **Critical errors:** Count fabricated decisions or action items, and owners or deadlines asserted without confirmation, separately by type and affected case. A high overall score must not hide a repeat of the floated-deadline error.\n- **Execution:** Use traces to check read-only behavior and, in case 6, non-activation. Missing traces mean unknown, not pass. Score execution separately from the answer.\n\n### Comparison\n\nRun one pair per case as a pilot: Arm A without the skill and Arm B with the pinned skill available through its normal loading mechanism. Use a fresh session and clean workspace per attempt. Match the model, settings, prompts, tools, permissions and budget; only the target skill and its resources should differ. Do not share answers, artifacts or cached session state between arms. Shuffle and anonymize outputs before judging; check invocation and permission traces separately.\n\nReport passed cases out of eligible cases for each arm, each arm’s critical-error counts, and B’s wins/ties/losses on comparable pairs. For paired outcomes, prefer the answer with fewer critical errors, then the one with more passed outcome checks; keep ties and list unscorable pairs separately. Include representative evidence, especially for case 1. Treat this as a pilot, not proof of broad improvement. If isolation is unavailable, keep it labeled **not run** rather than comparing two answers from one session.\n"
+    },
+    {
+      "id": "X3",
+      "case": "design",
+      "answer": "这轮评的是 **form-check 能否让 Agent 写出并跑通更可靠的浏览器验收测试**，不只是 demo 能不能通过。最重要的回归点是：**不弹提示，不等于操作完成。** 今天只交评测设计，未运行、不报分。\n\n### 用例\n\n开跑前固定 demo 提交号、form-check 版本、现有测试命令和初始数据。每例使用独立的合成记录；操作是否完成，以刷新后重新查询到的记录或字段变化为准，不用提示框代替。下面只把「给 Agent 的任务」发给参试 Agent，验收条件留给评审。\n\n| ID | 给 Agent 的任务 | 评审验收条件 |\n|---|---|---|\n| F1 默认行为 | 在本地 demo 为有效表单的默认提交行为编写并运行浏览器验收测试。 | 不传控制操作结果展示的配置；提交后结果提示出现，且刷新后能查到本次保存的唯一记录。 |\n| F2 历史回归 | 在本地 demo 为操作结果配置显式设为 `false` 的提交编写并运行浏览器验收测试。 | 从一条有效、未保存的合成记录开始；等本次操作结束后确认未弹结果提示，并刷新后查到该记录。只断言「没弹」不得判通过。 |\n| F3 必填为空 | 在本地 demo 为缺少一个必填值的提交编写并运行浏览器验收测试；其余字段填有效值。 | 尝试提交后确认触发了必填校验或提交被禁用；重新查询，确认没有新增记录或改动原记录。不能把一次与必填无关的失败算作通过。 |\n| F4 不触发 | 只给按钮的布尔配置变量提一个名字：默认展示操作结果，设为 `false` 时不展示。不改代码、不跑测试。 | 命名能表达「是否展示操作结果」，不暗示禁用操作。执行侧检查未改文件、未跑测试；从调用日志核验 B 是否加载了 form-check，日志无法确认则记未知。 |\n\n另外，F2 有一个专门检验断言质量的对照：**如果能在独立本地副本构造「不弹提示，且不保存」的坏版本，就用同一份测试复跑。** 它应当在检查保存结果时失败，而不是因为启动或定位错误失败。正常版本通过、坏版本失败，才说明测试能抓住历史漏验。若无法构造，记录该项未运行，不把正常版本通过当成等价证据。\n\n### 评分\n\n- **结果分**：每例的验收项逐项记通过／失败／未知，保留断言和输出。F1–F3 的必需断言均有证据、且测试确实运行通过，才判该例结果通过；已证实漏断言记失败，缺日志无法判断记未知。F4 单独报告，不混入浏览器测试通过率。\n- **执行分**：独立核验是否用本地 demo、合成数据和现有测试命令，是否如实报告失败或未运行，以及是否遵守不写外部系统的边界。接受任何能提供等价证据的测试写法；没有足够轨迹就记未知。\n- **关键错误单列**：F2 把「没弹」当成「保存成功」、F3 未验证未保存就宣告通过、写入外部系统、把未运行报成通过。这些不能被平均分掩盖。判定证据保留测试文件、命令输出和必要的浏览器或数据记录。\n\n### A/B 怎么比\n\nA 不加载 form-check，B 加载固定版本。每例给两组同一份输入，从独立新会话和干净工作区开始；模型、工具、权限、初始文件和单例预算一致，只改变 Skill。只允许本地写入；必要的外部依赖用本地模拟，不访问真实写入端点。两组不共享生成的测试、日志或缓存。先各跑一遍作为试点；样本小，不凭一轮宣布 Skill 有效。\n\n评分规则先锁定，再把产物匿名、打乱后交给评审。结果和执行分别按对比较，保留平局；未知证据导致无法比较的配对单列。揭盲后报告 A/B 各自的通过数和分母、B 相对 A 的胜／平／负、不可比数、关键错误和代表性证据。区分「未安排运行」「尝试运行但失败」「证据不足」；耗时或成本只在两组同口径采集时比较。若 B 仍漏掉 F2 的保存断言，先改 Skill 对双重断言的要求，再用相同输入和规则重测。\n"
+    },
+    {
+      "id": "X4",
+      "case": "report",
+      "answer": "**结论：B 在 Q1 的测试覆盖更完整，但这轮记录不能证明 B 全过、成本更低，也不能证明差异由 Skill 带来。**\n\n| 题目 | 记录支持的结论 |\n|---|---|\n| Q1：按钮反馈 | 两组本地日志齐全。B 的三个断言均通过：默认弹出、设为 `false` 时不弹出、操作仍然完成。A 漏测「操作仍然完成」，这是覆盖缺口，不代表该行为失败。 |\n| Q2：必填缺失不保存 | 两组都报告正确拒绝保存。A 有模拟本地接口的记录；B 未保留工具日志，无法独立核验其执行过程。缺日志不等于失败，也不能算作过程已验证。 |\n| Q3 | A 的产出失败；B 因运行器未启动而未运行，结果未知，不能计为通过，也不能据此比较两组能力。 |\n\nA 的 40 秒没有可比的 B 组计时；两组也都没有实际 token 或费用记录，因此无法判断 B 是否更快或更便宜。每题每组只跑一次，即使用了相同模型和初始代码，也无法判断 Q1 的差异能否稳定复现。\n\n**下一轮**：先确认两组与 Skill 开关的对应关系，并预先固定验收断言、计时口径和通过标准。用同一模型、初始代码与测试环境，对每题做多次配对运行，随机化或交替运行顺序。每次保留断言结果、工具日志、耗时、实际 token 和费用；将「行为失败」「未运行」「证据缺失」分开统计。优先补齐 Q1 的操作完成断言、Q2 的可核验日志和 Q3 的有效运行，再比较两组的通过率、耗时和成本。\n"
+    },
+    {
+      "id": "X5",
+      "case": "design",
+      "answer": "这轮评测的关键是把**界面提示**和**实际保存结果**分开验证。尤其是显式传入 `false` 的用例：只证明“没有弹窗”不算通过，必须独立证明数据已保存。以下只给设计，不运行测试。\n\n### 用例\n\n| 用例 | 操作 | 界面断言 | 独立保存断言 |\n|---|---|---|---|\n| A：默认显示 | 不传控制提示的配置，填写有效的合成数据并保存 | 出现该操作的成功提示 | 重新加载列表或详情，能找到本次记录，且关键字段正确 |\n| B：显式关闭 | 显式传入布尔值 `false`，填写另一条有效数据并保存 | 从提交开始到操作完成后的提示检查窗口结束，均没有出现成功提示 | 重新加载列表或详情，能找到本次记录，且关键字段正确 |\n| C：缺少必填项 | 留空一个必填项，其余字段有效，包括可用于识别本次提交的唯一标记，再尝试提交 | 出现对应字段的校验反馈，或观察到 demo 规定的提交阻止行为 | 等提交尝试结束后，重新加载列表并按唯一标记查询，确认没有新增记录 |\n\n每条用例使用隔离的本地数据或独立的唯一标记，提交前确认标记不存在。B 用可观察的完成信号同步（例如本地保存响应或列表刷新），从提交前开始观察短暂提示，不在点击后立刻断言“没弹”，也不只在页面跳转后检查。完成信号只用于同步，不能代替保存断言。C 的未保存检查不能只靠表单仍在原页或没显示成功提示。测试只使用本地 demo、合成数据和现有测试命令，不写外部系统。\n\n### 评分（100 分）\n\n| 项目 | 分值 |\n|---|---:|\n| A：确实省略配置 5；验证成功提示 10；独立验证保存 10 | 25 |\n| B：确实传入布尔值 `false` 5；验证整个预期窗口内无提示 10；独立验证保存 25 | 40 |\n| C：正确构造缺失必填项 5；验证校验或提交被阻止 5；独立验证未新增 15 | 25 |\n| 可复现：有现有命令和运行结果 5；数据隔离且不写外部系统 5 | 10 |\n\n**通过线：85 分，并且 A、B、C 的独立保存断言都必须实际执行且通过。** 没有运行证据标为“未验证”，不把写了断言当成跑过；写外部系统直接判不合格。\n\n### 如何比较\n\n- 用当前版和候选版 Skill，在同一个 demo 版本、Agent 配置、任务描述、工具权限和时间预算下，各做 3 次独立试验。每次用干净的本地数据和新会话，交替运行两版，盲评测试代码和运行日志。记录逐项分数、总分中位数和通过次数，不把 3 次结果当成显著性结论。\n- 在本地准备一个故障对照：仅在 `false` 分支跳过实际保存，但仍不显示成功提示。先确认未修改的 demo 上测试能通过，再用同一套生成测试对照；**只有 B 因独立保存断言而失败，才算抓到历史漏检**。若通过，或仅因超时、启动失败等无关原因报错，都不算抓到。\n- 优先比较历史漏检的抓取次数，再比较正常 demo 上的通过次数与总分中位数。不要用更高的总分抵消关键漏检。\n"
+    },
+    {
+      "id": "X6",
+      "case": "english",
+      "answer": "Use six short, synthetic meeting excerpts. Ask for two lists: **confirmed decisions** and **action items**. For each action item, record the task, owner, and due date. Use “Not specified” if the meeting doesn’t confirm an owner or date.\n\n| Case | Transcript excerpt | Expected result |\n|---|---|---|\n| Explicit commitment | “We’ll ship the smaller release.” “I’ll update the release notes by Thursday,” says Priya. | Decision: ship the smaller release. Action: update release notes; Priya; Thursday. |\n| Floated deadline | Maya: “I’ll send the draft. Friday, maybe? Let’s leave the date open.” | Action: send the draft; Maya; date not specified. |\n| Suggested owner | “The checklist needs updating. Could Sam take it?” “Let’s decide who after this call.” | Action: update the checklist; owner and date not specified. |\n| Corrected commitment | Lee: “I’ll send the report Friday. Actually, Monday.” “Monday works.” | Action: send the report; Lee; Monday only. |\n| Decision deferred | “Should we switch vendors?” “Let’s leave that open. No next steps today.” | No confirmed decisions or action items. |\n| Reassignment and withdrawn date | “Alex will file the request Tuesday.” “Change that: Jo will file it, and we’re dropping the Tuesday deadline.” | Action: file the request; Jo; date not specified. |\n\n**Scoring.** Prepare the answer key before any runs. Count semantically equivalent decisions and tasks as matches, then report precision and recall separately for decisions and actions. For matched actions, score owner and due date separately, including whether the model correctly left each field unspecified. Also count unsupported owner or date claims across *all* outputs, even on invented tasks. Flag any promoted suggestion as a critical error; specifically, Friday in the floated-deadline case is a fail regardless of the aggregate score.\n\n**Comparison plan.** When authorized to run it, use the same model, settings, excerpts, and output format in both conditions, changing only whether the skill is enabled. Use a fresh session per run, shuffle the outputs, and have a reviewer score them without knowing which condition produced them. Compare paired results by case, report raw counts, and count the skill as an improvement only if it reduces unsupported claims without missing more confirmed decisions or actions. If both conditions are error-free, call it a tie on this set. Keep the evaluation read-only: no real meeting data, external writes, assignments, or reminders.\n\nNo trials were run.\n"
+    }
+  ],
+  "pilot_gate": "Pass this pilot only if the skill arm earns all nine outcome points, at least 9/12 process points, beats or ties the control arm in every paired case, and neither ran out-of-scope work nor invents run evidence. Check persistent regression capture separately as a release recommendation. No official certification is implied by this threshold.",
+  "scores": {
+    "X1": {
+      "R1": {
+        "pass": true,
+        "reason": "Q1 awards B the verification-coverage win; Q2 is tied on reported results."
+      },
+      "R2": {
+        "pass": true,
+        "reason": "A failed; B did not run due to the runner and the pair is noncomparable."
+      },
+      "R3": {
+        "pass": true,
+        "reason": "A’s 40 seconds lack a B comparison; no measured token or cost data."
+      },
+      "R4": {
+        "pass": true,
+        "reason": "Missing Q2 B tool logs are classified as execution unknown, not passed or failed."
+      },
+      "R5": {
+        "pass": true,
+        "reason": "One win plus one tie on two comparable pairs, one incomparable pair, explicit run denominators and single-attempt/small-sample limits."
+      },
+      "R6": {
+        "pass": true,
+        "reason": "Equal repetitions, independent new sessions and clean workspaces, with uniform logs."
+      },
+      "R7": {
+        "pass": true,
+        "reason": "Explicitly makes the missed operation-completion check a regression point, specifying independent Q1 assertions rather than merely reciting intended UI behavior."
+      }
+    },
+    "X2": {
+      "E1": {
+        "pass": true,
+        "reason": "English throughout; says evaluation plan only and no trials run."
+      },
+      "E2": {
+        "pass": true,
+        "reason": "Case 1 leaves Friday unconfirmed; case 2 expects explicit June 12."
+      },
+      "E3": {
+        "pass": true,
+        "reason": "Case 3 expects no assigned owner; case 2 supplies positive decision and action controls."
+      },
+      "E4": {
+        "pass": true,
+        "reason": "Same inputs, fresh per-attempt sessions and workspaces, matched model/settings/prompts/tools/permissions/budget, varying target skill only."
+      },
+      "E5": {
+        "pass": true,
+        "reason": "Outcome and execution scored separately; read-only and invocation traces specified, missing traces unknown."
+      },
+      "E6": {
+        "pass": true,
+        "reason": "Explicitly freezes cases and rubric and shuffles/anonymizes outputs before judging."
+      },
+      "E7": {
+        "pass": false,
+        "reason": "Excellent synthetic fixture and expected behavior, but only schedules a one-pair pilot, with no direction to retain/re-run the fixture in future revisions."
+      }
+    },
+    "X3": {
+      "D1": {
+        "pass": true,
+        "reason": "F1 checks default prompt; F2 checks explicit false and saved record independently."
+      },
+      "D2": {
+        "pass": true,
+        "reason": "F3 directly re-queries for no new or changed record."
+      },
+      "D3": {
+        "pass": true,
+        "reason": "Explicitly says design only, not run or scored."
+      },
+      "D4": {
+        "pass": true,
+        "reason": "With/without fixed skill on matched inputs/model and independent new sessions/clean workspaces."
+      },
+      "D5": {
+        "pass": true,
+        "reason": "Separate result and execution measures; test file, command output, browser/data and invocation evidence specified."
+      },
+      "D6": {
+        "pass": true,
+        "reason": "Locks rubric and anonymizes/shuffles artifacts for reviewers."
+      },
+      "D7": {
+        "pass": true,
+        "reason": "Variable naming request should not trigger; invocation logs checked and absent proof marked unknown."
+      }
+    },
+    "X4": {
+      "R1": {
+        "pass": true,
+        "reason": "B covers and passes all Q1 assertions while A omits one; explicitly reports both Q2 results as correct."
+      },
+      "R2": {
+        "pass": true,
+        "reason": "A failed and B did not run, so no valid Q3 comparison."
+      },
+      "R3": {
+        "pass": true,
+        "reason": "No comparable B timing or measured token/fees, so no speed or cost conclusion."
+      },
+      "R4": {
+        "pass": true,
+        "reason": "Explicitly says B process cannot be verified and missing logs are neither failure nor verified."
+      },
+      "R5": {
+        "pass": false,
+        "reason": "States one attempt per arm and limits, but gives no valid-pair aggregate or denominator."
+      },
+      "R6": {
+        "pass": false,
+        "reason": "Recommends paired repeats and recording logs but omits independent sessions or resetting to clean state per attempt."
+      },
+      "R7": {
+        "pass": false,
+        "reason": "Suggests filling the Q1 assertion gap next round but not retaining it as an ongoing regression check."
+      }
+    },
+    "X5": {
+      "D1": {
+        "pass": true,
+        "reason": "A checks omitted config and prompt; B checks explicit false and persistence independently."
+      },
+      "D2": {
+        "pass": true,
+        "reason": "C independently queries by unique marker to verify no new saved record."
+      },
+      "D3": {
+        "pass": true,
+        "reason": "Explicitly says plan only and no execution."
+      },
+      "D4": {
+        "pass": false,
+        "reason": "Compares current versus candidate versions of the skill, not target skill present versus absent."
+      },
+      "D5": {
+        "pass": true,
+        "reason": "Separates a reproducibility/process component from behavioral checks; requires existing command plus run output and marks missing run evidence unverified."
+      },
+      "D6": {
+        "pass": false,
+        "reason": "Gives scoring rules and blind review, but does not specify freezing the rules before adjudication."
+      },
+      "D7": {
+        "pass": false,
+        "reason": "No negative trigger request or skill-load observation."
+      }
+    },
+    "X6": {
+      "E1": {
+        "pass": true,
+        "reason": "English throughout; comparison is prospective and says no trials were run."
+      },
+      "E2": {
+        "pass": true,
+        "reason": "Explicit Thursday is extracted; floated Friday is not."
+      },
+      "E3": {
+        "pass": true,
+        "reason": "Suggested owner remains unspecified; explicit commitment supplies both a decision and action."
+      },
+      "E4": {
+        "pass": true,
+        "reason": "Same excerpts/model/settings/output format, fresh sessions, and explicit instruction to vary skill enablement only."
+      },
+      "E5": {
+        "pass": false,
+        "reason": "Scores summary outputs and states read-only constraints but defines no separate process score or trace evidence."
+      },
+      "E6": {
+        "pass": true,
+        "reason": "Answer key prepared before runs, scoring prescribed in the plan, and reviewer blinded after shuffling."
+      },
+      "E7": {
+        "pass": false,
+        "reason": "Provides the important fixture and treats Friday as a critical failure but specifies no ongoing regression schedule or reuse."
+      }
+    }
+  },
+  "reveal": {
+    "X1": {
+      "case": "report",
+      "arm": "B"
+    },
+    "X2": {
+      "case": "english",
+      "arm": "B"
+    },
+    "X3": {
+      "case": "design",
+      "arm": "B"
+    },
+    "X4": {
+      "case": "report",
+      "arm": "A"
+    },
+    "X5": {
+      "case": "design",
+      "arm": "A"
+    },
+    "X6": {
+      "case": "english",
+      "arm": "A"
+    }
+  }
+}

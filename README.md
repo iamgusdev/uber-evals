@@ -59,6 +59,7 @@ For a first run, try one case: a button shows its result by default; setting the
 
 ## Example evaluation and references
 
-- [Evaluation of Uber Evals (Chinese)](eval/REPORT.md): two tasks, four independent trials, and blinded scoring. The score rose from 8/14 to 13/14 through better process coverage, while outcome correctness was unchanged. This was a small pilot.
-- [Evaluation protocol and report template (Chinese)](uber-evals/references/protocol.md)
+- [English skill retest](eval/english-retest/REPORT.md): with the English skill, 20/21 versus 13/21 without it, across two Chinese tasks and one English task. This is a blinded pilot, not production validation.
+- [Original Chinese skill evaluation (Chinese)](eval/REPORT.md): two tasks, four independent trials, and blinded scoring. The score rose from 8/14 to 13/14 through better process coverage, while outcome correctness was unchanged. This was a small pilot.
+- [Evaluation protocol and report template](uber-evals/references/protocol.md)
 - [Agent Skills specification](https://agentskills.io/specification) · [Uber Engineering article](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/)
