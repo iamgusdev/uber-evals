@@ -2,14 +2,14 @@
 
 [English](README.md) · **简体中文**
 
-用「不启用 Skill」和「启用 Skill」的配对实验，判断 Agent Skill 是否改善结果、执行过程或成本。根据 [Uber Engineering 的公开文章](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/) 改编，**非 Uber 官方项目**。不包含可执行脚本或独立评测服务；实跑能力取决于客户端和你已有的执行环境。
+用「不启用 Skill」和「启用 Skill」（或新旧版本）的配对消融实验，判断 Agent Skill 是否改善结果、工具执行轨迹或成本。根据 [Uber Engineering 的公开文章](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/) 改编，**非 Uber 官方项目**。内附零外部依赖的 Python 辅助脚本（`uber-evals/scripts/uber_eval.py`）用于盲评打包与结果汇总；实跑能力仍取决于客户端和你已有的执行环境。
 
 ## 安装
 
 先下载本仓库（GitHub → Code → Download ZIP），或执行：
 
 ```bash
-git clone https://github.com/mdrrrrrr/uber-evals.git uber-evals-src
+git clone https://github.com/iamgusdev/uber-evals.git uber-evals-src
 ```
 
 **复制内层 `uber-evals/` 技能目录**，其中含 `SKILL.md`、`references/` 和可选的 Codex 界面配置。不要把外层仓库、`README.md` 或 `eval/` 放进客户端的 Skills 路径。下表中的项目路径相对于你要工作的项目根目录，而不是下载目录。以 Codex 为例：

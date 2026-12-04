@@ -2,14 +2,14 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Run paired tests with and without an Agent Skill to find out whether it improves task outcomes, execution, or cost. Inspired by [Uber Engineering’s public write-up](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/). This is an independent project, not an official Uber release. It has no executable scripts or standalone evaluation service. Live runs depend on the tools and environments available in your client.
+Run paired ablation tests with and without an Agent Skill to find out whether it improves task outcomes, tool trajectory, or cost. Inspired by [Uber Engineering’s public write-up](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/). This is an independent project, not an official Uber release. It includes a zero-dependency Python helper (`uber-evals/scripts/uber_eval.py`) for blinding and summarizing results, while live runs depend on the tools and environments available in your client.
 
 ## Installation
 
 Download the repository from GitHub via **Code → Download ZIP**, or clone it:
 
 ```bash
-git clone https://github.com/mdrrrrrr/uber-evals.git uber-evals-src
+git clone https://github.com/iamgusdev/uber-evals.git uber-evals-src
 ```
 
 **Copy the inner `uber-evals/` skill directory.** It contains `SKILL.md`, `references/`, and optional Codex UI metadata. Do not put the outer repository, `README.md`, or `eval/` into the client’s skills directory. The project paths below are relative to the root of the project you want to work on, not the download directory. For example, in Codex:
